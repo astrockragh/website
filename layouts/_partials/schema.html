@@ -48,9 +48,13 @@
 {{ end }}
 
 {{ if eq .Section "talks" }}
+  {{/* ISO 8601 allows a reduced-precision date, so a year- or month-only talk
+       does not claim a 1 January it never had. */}}
+  {{ $start := .Date.Format "2006-01-02" }}
+  {{ if eq .Params.date_approx "year" }}{{ $start = .Date.Format "2006" }}{{ else if eq .Params.date_approx "month" }}{{ $start = .Date.Format "2006-01" }}{{ end }}
   {{ $ev := dict
       "@type" "Event" "name" .Title "url" .Permalink
-      "startDate" (.Date.Format "2006-01-02")
+      "startDate" $start
       "eventStatus" "https://schema.org/EventScheduled"
       "performer" (dict "@id" (printf "%s#person" (absURL "/"))) }}
   {{ with .Params.event }}

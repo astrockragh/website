@@ -7,7 +7,7 @@
       {{ range (first 6 (sort . "Date" "desc")) }}
         <li>
           <a class="link-u" href="{{ .RelPermalink }}">{{ .Title }}</a>
-          <span class="mono" style="color:var(--text-dim)"> — {{ .Date.Format "Jan 2006" }}</span>
+          <span class="mono" style="color:var(--text-dim)"> — {{ if eq .Params.date_approx "year" }}{{ .Date.Format "2006" }}{{ else }}{{ .Date.Format "Jan 2006" }}{{ end }}</span>
         </li>
       {{ end }}
     </ul>
