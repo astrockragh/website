@@ -17,7 +17,7 @@
         <img src="{{ $t.RelPermalink }}" alt="" loading="lazy" width="160" height="160">
       {{ end }}
     </span>
-    <time class="mono talk__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02 Jan" }}</time>
+    <time class="mono talk__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ if eq .Params.date_approx "month" }}{{ .Date.Format "Jan" }}{{ else }}{{ .Date.Format "02 Jan" }}{{ end }}</time>
     <span class="talk__title">{{ .Title }}</span>
     <span class="talk__meta">
       {{ with .Params.location }}<span class="talk__loc">{{ . }}</span>{{ end }}
