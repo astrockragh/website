@@ -8,11 +8,11 @@ all_day: false
 featured: false
 event: High-z Galaxy Journal Club
 tags:
-- Contributed
+- Invited
 projects:
 - measuring-clustering-cosmic-variance
 - most-massive-jwst
 - most-massive-environment
 image: featured.png
-description: "Galaxy Physics at Cosmic Dawn from Clustering and Abundances — Contributed talk at the University of Toronto High-z Galaxy Journal Club, October 2026."
+description: "Galaxy Physics at Cosmic Dawn from Clustering and Abundances — Invited talk at the University of Toronto High-z Galaxy Journal Club, October 2026."
 ---

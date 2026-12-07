@@ -8,12 +8,12 @@ all_day: false
 event: AstroAI Group Meeting
 featured: false
 tags:
-- Contributed
+- Invited
 projects:
 - ir-optical
 image: featured.jpg
 aliases:
 - /talk/2025_astroai_ir_optical/
-description: "Connecting the optical and infrared using autoencoded optical spectra — Contributed talk at AstroAI Group Meeting in Cambridge, MA, September 2025."
+description: "Connecting the optical and infrared using autoencoded optical spectra — Invited talk at AstroAI Group Meeting in Cambridge, MA, September 2025."
 ---
 

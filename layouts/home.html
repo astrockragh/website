@@ -46,23 +46,26 @@
   {{ end }}
 
   {{/* ---------- next talks ---------- */}}
+  {{/* The next three talks, topped up with the most recent past ones if fewer
+       than three are scheduled. Every upcoming talk (as of the build) plus the
+       three most recent past ones are rendered; site.js then re-sorts them by the
+       visitor's own date and shows the first three, so a talk that has happened
+       drops out without a rebuild. This server-side order is the no-JS fallback. */}}
   {{ $talks := where site.RegularPages "Section" "talks" }}
-  {{ $upcoming := (where $talks "Date" "gt" now).ByDate }}
-  {{ $recent := (where $talks "Date" "lt" now).ByDate.Reverse }}
-  {{/* Show what is coming up; if fewer than three are scheduled, top the list
-       up with the most recent past talks so the block is never half empty. */}}
+  {{ $today := time (now.Format "2006-01-02") }}
+  {{ $upcoming := (where $talks "Date" "ge" $today).ByDate }}
+  {{ $recent := first 3 (where $talks "Date" "lt" $today).ByDate.Reverse }}
   {{ $ordered := $upcoming }}
   {{ range $recent }}{{ $ordered = $ordered | append . }}{{ end }}
-  {{ $show := first 3 $ordered }}
-  {{ with $show }}
+  {{ with $ordered }}
   <section class="section section--line">
     <div class="wrap">
       <div class="section__head">
-        <p class="eyebrow" data-reveal>{{ if $upcoming }}Where I'll be{{ else }}Recent talks{{ end }}</p>
+        <p class="eyebrow" data-reveal data-next-eyebrow>{{ if $upcoming }}Where I'll be{{ else }}Recent talks{{ end }}</p>
         <h2 class="section__title" data-reveal><a href="{{ "/talks/" | relURL }}">Talks, seminars and colloquia.</a></h2>
       </div>
-      <ul class="talks" data-reveal>
-        {{ range . }}{{ partial "talk-row.html" . }}{{ end }}
+      <ul class="talks" data-reveal data-next-talks="3">
+        {{ range $i, $p := . }}{{ if ge $i 3 }}{{ partial "talk-row.html" $p | replaceRE `^(\s*)<li class="talk"` `$1<li hidden class="talk"` | safeHTML }}{{ else }}{{ partial "talk-row.html" $p }}{{ end }}{{ end }}
       </ul>
       <p class="seeall"><a class="mono link-u" href="{{ "/talks/" | relURL }}">All talks <span aria-hidden="true">&rarr;</span></a></p>
     </div>

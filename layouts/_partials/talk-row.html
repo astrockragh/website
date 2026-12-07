@@ -1,6 +1,12 @@
+{{/* data-kind holds the talk's kind (Invited or Contributed) and, for public
+     talks, "Public" as well, space-separated; the /talks/ filter matches any word.
+     data-date (local calendar day) and data-ts (exact time) let site.js decide
+     at view time whether a talk is still upcoming, so the page does not freeze
+     at whatever date the site was last built. */}}
 {{ $kind := "" }}
-{{ range .Params.tags }}{{ if in (slice "Invited" "Contributed" "Internal") . }}{{ $kind = . }}{{ end }}{{ end }}
-<li class="talk" data-kind="{{ $kind }}">
+{{ range .Params.tags }}{{ if in (slice "Invited" "Contributed") . }}{{ $kind = . }}{{ end }}{{ end }}
+{{ $public := in .Params.tags "Public" }}
+<li class="talk" data-kind="{{ $kind }}{{ if $public }} Public{{ end }}" data-date="{{ .Date.Format "2006-01-02" }}" data-ts="{{ .Date.Unix }}">
   <a href="{{ .RelPermalink }}">
     {{/* Small square thumbnail. A handful of talks have no figure of their own and
          borrow one from a closely related talk; aas-exoplanet has none at all and
@@ -15,6 +21,7 @@
     <span class="talk__title">{{ .Title }}</span>
     <span class="talk__meta">
       {{ with .Params.location }}<span class="talk__loc">{{ . }}</span>{{ end }}
+      {{ if $public }}<span class="tag tag--public">Public</span>{{ end }}
       {{ with $kind }}<span class="tag tag--{{ lower . }}">{{ . }}</span>{{ end }}
     </span>
   </a>

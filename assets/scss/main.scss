@@ -457,6 +457,8 @@ p:last-child { margin-bottom: 0; }
   display: flex; align-items: center; gap: .6rem;
 }
 .group-head:first-of-type { margin-top: 0; }
+/* When Upcoming is empty (hidden), the first year heading takes its place at the top. */
+.group-head[hidden] + .talks + .group-head { margin-top: 0; }
 .dot {
   width: 6px; height: 6px; border-radius: 50%;
   background: var(--accent-warm);
@@ -520,6 +522,7 @@ p:last-child { margin-bottom: 0; }
   white-space: nowrap;
 }
 .tag--invited { color: var(--accent-warm); border-color: rgba(240,168,104,.34); }
+.tag--public  { color: var(--accent); border-color: rgba(138,180,255,.34); }
 
 /* ---------- project cards ---------- */
 

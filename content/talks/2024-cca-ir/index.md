@@ -20,10 +20,10 @@ all_day: false
 event: CCA Galaxy Formation meeting
 featured: false
 tags:
-- Contributed
+- Invited
 image: featured.png
 aliases:
 - /talk/2024_cca_ir/
-description: "Contributed talk at CCA Galaxy Formation meeting, October 2024 — Galaxies are conventionally thought of as composites of physically distinct components, making the components separable."
+description: "Invited talk at CCA Galaxy Formation meeting, October 2024 — Galaxies are conventionally thought of as composites of physically distinct components, making the components separable."
 ---
 

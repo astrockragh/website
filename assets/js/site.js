@@ -30,6 +30,78 @@
   }
 })();
 
+/* Upcoming vs past is decided here, by the visitor's own date, not frozen at
+   build time. Each .talk carries data-date (its calendar day) and data-ts (its
+   exact time); a talk stays "upcoming" through the whole of its own day. The
+   server-rendered split is only the no-JavaScript fallback. Runs before the
+   filter below, which captures the year headings once. */
+var talkToday = (function () {
+  var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+})();
+function talkIsPast(row) { return row.getAttribute('data-date') < talkToday; }
+function talkTs(row) { return +row.getAttribute('data-ts') || 0; }
+
+/* /talks/: move talks that have happened out of Upcoming into their year */
+(function () {
+  var up = document.querySelector('ul[data-upcoming]');
+  var upHead = document.querySelector('[data-upcoming-head]');
+  var wrap = document.querySelector('[data-talk-groups]');
+  if (!up || !upHead || !wrap) return;
+
+  function yearList(y) {
+    var list = wrap.querySelector('ul[data-year="' + y + '"]');
+    if (list) return list;
+    // a year with no past talks yet: create its heading, newest year first
+    var head = document.createElement('h2');
+    head.className = 'group-head';
+    head.setAttribute('data-year', y);
+    head.textContent = y;
+    list = document.createElement('ul');
+    list.className = 'talks';
+    list.setAttribute('data-year', y);
+    var before = null;
+    wrap.querySelectorAll('h2[data-year]').forEach(function (h) {
+      if (!before && h.getAttribute('data-year') < y) before = h;
+    });
+    wrap.insertBefore(head, before);
+    wrap.insertBefore(list, before);
+    return list;
+  }
+
+  Array.prototype.slice.call(up.querySelectorAll('.talk')).forEach(function (row) {
+    if (!talkIsPast(row)) return;
+    var list = yearList(row.getAttribute('data-date').slice(0, 4));
+    var before = null;   // past years list newest first
+    list.querySelectorAll('.talk').forEach(function (r) {
+      if (!before && talkTs(r) < talkTs(row)) before = r;
+    });
+    list.insertBefore(row, before);
+  });
+
+  var empty = !up.querySelector('.talk');
+  up.hidden = empty;
+  upHead.hidden = empty;
+})();
+
+/* front page: the next three talks, topped up with the most recent past ones */
+(function () {
+  var ul = document.querySelector('[data-next-talks]');
+  if (!ul) return;
+  var n = +ul.getAttribute('data-next-talks') || 3;
+  var rows = Array.prototype.slice.call(ul.querySelectorAll('.talk'));
+  var up = rows.filter(function (r) { return !talkIsPast(r); })
+               .sort(function (a, b) { return talkTs(a) - talkTs(b); });
+  var past = rows.filter(talkIsPast)
+                 .sort(function (a, b) { return talkTs(b) - talkTs(a); });
+  up.concat(past).forEach(function (r, i) {
+    ul.appendChild(r);
+    r.hidden = i >= n;
+  });
+  var eyebrow = document.querySelector('[data-next-eyebrow]');
+  if (eyebrow) eyebrow.textContent = up.length ? "Where I'll be" : 'Recent talks';
+})();
+
 /* talk-list filtering */
 (function () {
   var bar = document.querySelector('[data-filters]');
@@ -46,7 +118,8 @@
       b.setAttribute('aria-pressed', String(b === btn));
     });
     rows.forEach(function (r) {
-      r.hidden = !(want === 'all' || r.getAttribute('data-kind') === want);
+      r.hidden = !(want === 'all' ||
+        (' ' + r.getAttribute('data-kind') + ' ').indexOf(' ' + want + ' ') !== -1);
     });
     // hide a year heading whose talks are all filtered out
     heads.forEach(function (h) {
